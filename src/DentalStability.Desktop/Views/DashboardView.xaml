@@ -1,0 +1,73 @@
+<UserControl x:Class="DentalStability.Desktop.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="工作台" Style="{StaticResource Text.PageTitle}"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="当前设备" Style="{StaticResource Text.Section}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding DeviceStateText}" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding DeviceName}" Style="{StaticResource Text.Muted}"/>
+                        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,10,0,0">
+                            <Run Text="UID: "/><Run Text="{Binding DeviceUid}"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Muted}">
+                            <Run Text="固件: "/><Run Text="{Binding Firmware}"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Muted}">
+                            <Run Text="校准: "/><Run Text="{Binding Calibration}"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Muted}">
+                            <Run Text="电量: "/><Run Text="{Binding Battery}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="待同步 / 待关联" Style="{StaticResource Text.Section}" Margin="0,0,0,8"/>
+                        <TextBlock Style="{StaticResource Text.Muted}">
+                            <Run Text="设备未同步记录: "/><Run Text="{Binding Unsynced}" FontWeight="Bold" Foreground="{StaticResource Brush.Warn}"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,8,0,0">
+                            <Run Text="待关联检测（离线记录）: "/><Run Text="{Binding PendingCount}" FontWeight="Bold" Foreground="{StaticResource Brush.Warn}"/>
+                        </TextBlock>
+                        <TextBlock Text="离线记录无 session_token，可在「历史检测」页关联到患者与位点。"
+                                   Style="{StaticResource Text.Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="最近一次检测" Style="{StaticResource Text.Section}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding LastReading}" FontSize="15"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Text="最近检测记录" Style="{StaticResource Text.Section}"/>
+            <DataGrid ItemsSource="{Binding RecentReadings}" Height="300">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="时间" Binding="{Binding MeasuredAtDevice, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="150"/>
+                    <DataGridTextColumn Header="频率 (Hz)" Binding="{Binding FrequencyHz, StringFormat={}{0:F1}}" Width="100"/>
+                    <DataGridTextColumn Header="稳定度" Binding="{Binding StabilityIndex, StringFormat={}{0:F1}}" Width="80"/>
+                    <DataGridTextColumn Header="质量" Binding="{Binding QualityGrade}" Width="80"/>
+                    <DataGridTextColumn Header="状态" Binding="{Binding ResultStatus}" Width="90"/>
+                    <DataGridTextColumn Header="设备" Binding="{Binding DeviceUid}" Width="*"/>
+                    <DataGridTextColumn Header="固件" Binding="{Binding FirmwareVersion}" Width="100"/>
+                    <DataGridTextColumn Header="算法" Binding="{Binding AlgorithmVersion}" Width="110"/>
+                    <DataGridTextColumn Header="校准" Binding="{Binding CalibrationVersion}" Width="100"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

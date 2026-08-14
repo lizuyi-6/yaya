@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DentalStability.Application/DentalStability.Application.csproj" />
+    <Project Path="src/DentalStability.Desktop/DentalStability.Desktop.csproj" />
+    <Project Path="src/DentalStability.Device/DentalStability.Device.csproj" />
+    <Project Path="src/DentalStability.Domain/DentalStability.Domain.csproj" />
+    <Project Path="src/DentalStability.Infrastructure/DentalStability.Infrastructure.csproj" />
+    <Project Path="src/DentalStability.MockDevice/DentalStability.MockDevice.csproj" />
+    <Project Path="src/DentalStability.Protocol/DentalStability.Protocol.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DentalStability.Domain.Tests/DentalStability.Domain.Tests.csproj" />
+    <Project Path="tests/DentalStability.Integration.Tests/DentalStability.Integration.Tests.csproj" />
+    <Project Path="tests/DentalStability.Protocol.Tests/DentalStability.Protocol.Tests.csproj" />
+    <Project Path="tests/DentalStability.Sync.Tests/DentalStability.Sync.Tests.csproj" />
+  </Folder>
+</Solution>

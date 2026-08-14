@@ -1,0 +1,138 @@
+<UserControl x:Class="DentalStability.Desktop.Views.MeasurementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="新建检测" Style="{StaticResource Text.PageTitle}"/>
+            <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold" Margin="0,0,0,10"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="430"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- left: patient + site + session -->
+                <StackPanel Grid.Column="0">
+                    <GroupBox Header="1 · 选择患者">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Button Grid.Column="1" Content="搜索" Command="{Binding SearchCommand}"/>
+                            </Grid>
+                            <ListBox ItemsSource="{Binding Patients}" SelectedItem="{Binding SelectedPatient}" Height="140" Margin="0,8,0,0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding PatientNo}" Style="{StaticResource Text.Muted}" FontSize="11"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="2 · 选择 / 新建种植位点">
+                        <StackPanel>
+                            <ListBox ItemsSource="{Binding Sites}" SelectedItem="{Binding SelectedSite}" Height="80">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding FdiTooth, StringFormat=#{0}}" FontWeight="SemiBold"/>
+                                            <TextBlock Style="{StaticResource Text.Muted}" FontSize="11">
+                                                <Run Text="{Binding ImplantSystem, Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding ImplantModel, Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="新建 FDI:" VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1" Text="{Binding NewSiteFdi, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                <TextBox Grid.Column="2" Text="{Binding NewSiteSystem, UpdateSourceTrigger=PropertyChanged}" ToolTip="种植体系统（可选）"/>
+                                <Button Grid.Column="3" Content="新建位点" Command="{Binding CreateSiteCommand}"/>
+                            </Grid>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="3 · 检测会话">
+                        <StackPanel>
+                            <Button Content="开始检测（创建 Session → SESSION_ARM）" Command="{Binding StartSessionCommand}"
+                                    Style="{StaticResource Button.Primary}" HorizontalAlignment="Stretch"/>
+                            <Button Content="再次测量" Command="{Binding MeasureAgainCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"/>
+                            <Button Content="完成检测" Command="{Binding CompleteSessionCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch"/>
+                            <TextBlock Text="设备只收到 16 字节随机 session_token，不含任何患者信息（PRD §19.1）。"
+                                       Style="{StaticResource Text.Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+
+                <!-- right: result -->
+                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                    <GroupBox Header="检测结果（设备负责测量与算法，上位机只做呈现）">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="稳定度指数" Style="{StaticResource Text.Muted}"/>
+                                        <TextBlock Text="{Binding ResultStability}" FontSize="34" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="谐振频率" Style="{StaticResource Text.Muted}"/>
+                                        <TextBlock Text="{Binding ResultFrequency}" FontSize="34" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="信号质量" Style="{StaticResource Text.Muted}"/>
+                                        <TextBlock Text="{Binding ResultQuality}" FontSize="22" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Style="{StaticResource Text.Muted}"><Run Text="检测时间: "/><Run Text="{Binding ResultTime}"/></TextBlock>
+                                    <TextBlock Style="{StaticResource Text.Muted}"><Run Text="时间来源: "/><Run Text="{Binding ResultTimeSource}"/></TextBlock>
+                                    <TextBlock Style="{StaticResource Text.Muted}"><Run Text="设备: "/><Run Text="{Binding ResultDevice}"/></TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Style="{StaticResource Text.Muted}"><Run Text="固件版本: "/><Run Text="{Binding ResultFirmware}"/></TextBlock>
+                                    <TextBlock Style="{StaticResource Text.Muted}"><Run Text="算法版本: "/><Run Text="{Binding ResultAlgorithm}"/></TextBlock>
+                                    <TextBlock Style="{StaticResource Text.Muted}"><Run Text="校准版本: "/><Run Text="{Binding ResultCalibration}"/></TextBlock>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="备注" Style="{StaticResource Text.Section}" Margin="0,8,0,2"/>
+                            <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" Height="56" TextWrapping="Wrap" AcceptsReturn="True"/>
+                            <TextBlock Text="注意：未经验证的临床阈值不会被显示为红/黄/绿判定（PRD §04.3 / SC-12）。"
+                                       Style="{StaticResource Text.Muted}" FontSize="11" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

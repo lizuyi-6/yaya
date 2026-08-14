@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>DentalStability.Device</RootNamespace>
+    <AssemblyName>DentalStability.Device</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DentalStability.Protocol\DentalStability.Protocol.csproj" />
+  </ItemGroup>
+</Project>

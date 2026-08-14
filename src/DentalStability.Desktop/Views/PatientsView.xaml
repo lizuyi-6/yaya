@@ -1,0 +1,129 @@
+<UserControl x:Class="DentalStability.Desktop.Views.PatientsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:domain="clr-namespace:DentalStability.Domain;assembly=DentalStability.Domain">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="330"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- left: patient list -->
+        <StackPanel Grid.Column="0">
+            <TextBlock Text="患者管理" Style="{StaticResource Text.PageTitle}"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Grid.Column="1" Content="搜索" Command="{Binding SearchCommand}"/>
+            </Grid>
+            <ListBox ItemsSource="{Binding Patients}" SelectedItem="{Binding SelectedPatient}" Height="260" Margin="0,8,0,0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Text.Muted}" FontSize="11">
+                                <Run Text="{Binding PatientNo}"/><Run Text=" · "/><Run Text="{Binding Sex}"/>
+                                <Run Text="{Binding ArchivedAt, StringFormat=' · 已归档', TargetNullValue=''}"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Button Content="新建患者" Command="{Binding NewPatientCommand}" HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
+            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        </StackPanel>
+
+        <!-- right: editor + sites -->
+        <ScrollViewer Grid.Column="1" Margin="12,0,0,0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <GroupBox Header="患者资料（归档代替物理删除）">
+                    <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="110"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="姓名 *" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="病历号 *" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding EditNo, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="性别" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" SelectedValue="{Binding EditSex}"
+                                  ItemsSource="{x:Static domain:PatientSexHelper.All}"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="出生日期" VerticalAlignment="Center"/>
+                        <DatePicker Grid.Row="1" Grid.Column="3" SelectedDate="{Binding EditBirthDate}"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="联系方式" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding EditContact, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="主治医生" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="2" Grid.Column="3" Text="{Binding EditDoctor, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="备注" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding EditNote, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="保存患者" Command="{Binding SavePatientCommand}" Style="{StaticResource Button.Primary}"/>
+                        <Button Content="归档患者" Command="{Binding ArchivePatientCommand}" Style="{StaticResource Button.Danger}"/>
+                    </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="种植位点（FDI 牙位 + 种植体信息）">
+                    <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <ListBox ItemsSource="{Binding Sites}" SelectedItem="{Binding SelectedSite}" Height="120">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FdiTooth, StringFormat=#{0}}" FontWeight="SemiBold"/>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Button Content="新建位点" Command="{Binding NewSiteCommand}" HorizontalAlignment="Stretch" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <Grid Grid.Column="1" Margin="10,0,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="FDI 牙位 *" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SiteFdi, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="种植体系统" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding SiteSystem, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="型号" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SiteModel, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="直径 (mm)" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding SiteDiameter, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="长度 (mm)" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SiteLength, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="植入日期" VerticalAlignment="Center"/>
+                            <DatePicker Grid.Row="2" Grid.Column="3" SelectedDate="{Binding SiteImplantedOn}"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="探针类型" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding SiteProbe, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="备注" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="3" Grid.Column="3" Text="{Binding SiteNote, UpdateSourceTrigger=PropertyChanged}"/>
+                        </Grid>
+                    </Grid>
+                    <Button Content="保存位点" Command="{Binding SaveSiteCommand}" Style="{StaticResource Button.Primary}" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

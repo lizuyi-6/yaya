@@ -1,0 +1,88 @@
+<UserControl x:Class="DentalStability.Desktop.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="220"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="历史检测" Style="{StaticResource Text.PageTitle}"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="130"/>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0" ItemsSource="{Binding PatientsList}" SelectedItem="{Binding FilterPatient}"
+                          DisplayMemberPath="Name"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding SitesList}" SelectedItem="{Binding FilterSite}"
+                          DisplayMemberPath="FdiTooth" Margin="6,0,0,0"/>
+                <DatePicker Grid.Column="2" SelectedDate="{Binding FilterFrom}" Margin="6,0,0,0"/>
+                <DatePicker Grid.Column="3" SelectedDate="{Binding FilterTo}" Margin="6,0,0,0"/>
+                <Button Grid.Column="4" Content="查询" Command="{Binding QueryCommand}" Margin="6,0,0,0"/>
+                <TextBlock Grid.Column="5" Text="{Binding StatusText}" VerticalAlignment="Center" Margin="10,0,0,0" Style="{StaticResource Text.Muted}"/>
+            </Grid>
+        </StackPanel>
+
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Readings}" SelectedItem="{Binding SelectedReading}" Margin="0,8,0,0">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="时间" Binding="{Binding MeasuredAtDevice, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="140"/>
+                <DataGridTextColumn Header="时间有效" Binding="{Binding DeviceTimeValid}" Width="70"/>
+                <DataGridTextColumn Header="频率 (Hz)" Binding="{Binding FrequencyHz, StringFormat={}{0:F1}}" Width="90"/>
+                <DataGridTextColumn Header="稳定度" Binding="{Binding StabilityIndex, StringFormat={}{0:F1}}" Width="70"/>
+                <DataGridTextColumn Header="方向" Binding="{Binding Orientation}" Width="110"/>
+                <DataGridTextColumn Header="质量" Binding="{Binding QualityGrade}" Width="70"/>
+                <DataGridTextColumn Header="状态" Binding="{Binding ResultStatus}" Width="90"/>
+                <DataGridTextColumn Header="设备" Binding="{Binding DeviceUid}" Width="240"/>
+                <DataGridTextColumn Header="固件" Binding="{Binding FirmwareVersion}" Width="90"/>
+                <DataGridTextColumn Header="算法" Binding="{Binding AlgorithmVersion}" Width="110"/>
+                <DataGridTextColumn Header="校准" Binding="{Binding CalibrationVersion}" Width="90"/>
+                <DataGridTextColumn Header="已作废" Binding="{Binding IsVoided}" Width="60"/>
+                <DataGridTextColumn Header="Session" Binding="{Binding SessionId}" Width="70"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="作废选中记录（审计留痕）" Command="{Binding VoidCommand}" Style="{StaticResource Button.Danger}"/>
+        </StackPanel>
+
+        <GroupBox Grid.Row="3" Header="待关联检测（离线记录，session_token = NONE → 绑定患者与位点）" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="360"/>
+                </Grid.ColumnDefinitions>
+                <DataGrid Grid.Column="0" ItemsSource="{Binding PendingReadings}" SelectedItem="{Binding SelectedPendingReading}" Margin="0,0,8,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="设备" Binding="{Binding DeviceUid}" Width="230"/>
+                        <DataGridTextColumn Header="record_seq" Binding="{Binding RecordSeq}" Width="90"/>
+                        <DataGridTextColumn Header="频率" Binding="{Binding FrequencyHz, StringFormat={}{0:F1}}" Width="80"/>
+                        <DataGridTextColumn Header="接收时间" Binding="{Binding ReceivedAtPc, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="140"/>
+                        <DataGridTextColumn Header="质量" Binding="{Binding QualityGrade}" Width="70"/>
+                        <DataGridTextColumn Header="状态" Binding="{Binding ResultStatus}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <StackPanel Grid.Column="1">
+                    <ComboBox ItemsSource="{Binding AssignPatients}" SelectedItem="{Binding AssignPatient}" DisplayMemberPath="Name"/>
+                    <ComboBox ItemsSource="{Binding AssignSites}" SelectedItem="{Binding AssignSite}" DisplayMemberPath="FdiTooth" Margin="0,6,0,0"/>
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding NewSiteFdi, UpdateSourceTrigger=PropertyChanged}" ToolTip="新位点 FDI"/>
+                        <Button Grid.Column="1" Content="＋位点" Command="{Binding CreateAssignSiteCommand}"/>
+                    </Grid>
+                    <Button Content="关联到选中位点" Command="{Binding AssignCommand}" Style="{StaticResource Button.Primary}" Margin="0,8,0,0" HorizontalAlignment="Stretch"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+    </Grid>
+</UserControl>
